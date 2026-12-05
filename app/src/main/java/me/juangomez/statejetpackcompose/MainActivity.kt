@@ -20,7 +20,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         Log.i("my-app", "onCreate (ActivityCreada) id=${hashCode()}")
         setContent {
-            CalculadoraIVA()
+            DiceScreen()
         }
     }
 
