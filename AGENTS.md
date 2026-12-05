@@ -9,8 +9,6 @@ Responde siempre en español.
 Antes de escribir código, explica tu plan
   en máximo 5 pasos y espera mi aprobación.
 Haz cambios pequeños: un archivo a la vez.
-Comenta cada bloque nuevo: qué hace
-  y por qué.
 Al terminar, resume qué cambiaste y hazme
   2 preguntas para comprobar que entendí.
 
