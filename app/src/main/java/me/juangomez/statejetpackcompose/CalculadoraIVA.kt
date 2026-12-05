@@ -18,41 +18,25 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import kotlin.math.round
+import androidx.lifecycle.viewmodel.compose.viewModel
 import me.juangomez.statejetpackcompose.ui.theme.StateJetPackComposeTheme
-import org.w3c.dom.Text
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CalculadoraIVA(modifier: Modifier = Modifier) {
+fun CalculadoraIVA(modifier: Modifier = Modifier, myViewModel: IvaViewModel = viewModel()) {
 
     Log.i("my-app","Creo CalculadoraIVA")
-    var valorInput by rememberSaveable() {mutableStateOf("")}
-    var porcentajeInput by rememberSaveable() {mutableStateOf("")}
-    var redondear by rememberSaveable() { mutableStateOf(false) }
 
-    var valor=valorInput.toDoubleOrNull() ?: 0.0
-    var porcentaje=porcentajeInput.toDoubleOrNull() ?: 0.0
-
-    var total =valor+(valor*porcentaje)/100
-    if (redondear) {
-        total = round(total)
-    }
+    val estado = myViewModel.uiState
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -75,22 +59,22 @@ fun CalculadoraIVA(modifier: Modifier = Modifier) {
             verticalArrangement = Arrangement.Top,
         ) {
             CampoNumerico(
-                value = valorInput,
-                onValueChange = {valorInput=it},
+                value = estado.valorInput,
+                onValueChange = { myViewModel.onValorChange(it) },
                 label = "Valor del producto",
                 prefijo = "$ ",
-                isError = valorInput.isBlank(),
+                isError = estado.valorInput.isBlank(),
             )
             Spacer(modifier = Modifier.height(12.dp))
             CampoNumerico(
-                value = porcentajeInput,
-                onValueChange = {porcentajeInput=it},
+                value = estado.porcentajeInput,
+                onValueChange = { myViewModel.onPorcentajeChange(it) },
                 label = "Porcentaje de IVA",
                 prefijo = "% ",
-                isError = porcentajeInput.isBlank(),
+                isError = estado.porcentajeInput.isBlank(),
                 supportingText = {
                     Text(text = "Ponga algo")
-                }
+                },
             )
             Spacer(modifier = Modifier.height(16.dp))
             Row(
@@ -100,8 +84,8 @@ fun CalculadoraIVA(modifier: Modifier = Modifier) {
             ) {
                 Text(text = "Redondear IVA")
                 Switch(
-                    checked = redondear,
-                    onCheckedChange = {redondear=it},
+                    checked = estado.redondear,
+                    onCheckedChange = { myViewModel.onRedondearChange(it) },
                 )
             }
             Spacer(modifier = Modifier.height(16.dp))
@@ -114,11 +98,11 @@ fun CalculadoraIVA(modifier: Modifier = Modifier) {
                 Column(
                     modifier = Modifier.padding(16.dp),
                 ) {
-                    Text(text = "Valor de producto: $$valor")
-                    Text(text = "IVA: $ $porcentaje")
+                    Text(text = "Valor de producto: $${estado.valor}")
+                    Text(text = "IVA: $ ${estado.porcentaje}")
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Total a pagar: $ $total",
+                        text = "Total a pagar: $ ${estado.total}",
                         fontWeight = FontWeight.Bold,
                     )
                 }
